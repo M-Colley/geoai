@@ -435,6 +435,35 @@ class TestAnalysisFunctions(unittest.TestCase):
         # Distances should be non-negative
         self.assertTrue(np.all(distances >= 0))
 
+    def test_compare_embeddings_integer_input(self):
+        """Integer embeddings must give the same values as float64 ones."""
+        from geoai.embeddings import compare_embeddings
+
+        for dtype, row_b in (
+            (np.int8, [100, 90, 80]),
+            (np.uint8, [200, 180, 160]),
+        ):
+            emb_a = np.array([[100, 100, 100]], dtype=dtype)
+            emb_b = np.array([row_b], dtype=dtype)
+            for metric in ("cosine", "dot", "euclidean"):
+                np.testing.assert_allclose(
+                    compare_embeddings(emb_a, emb_b, metric=metric),
+                    compare_embeddings(
+                        emb_a.astype(np.float64),
+                        emb_b.astype(np.float64),
+                        metric=metric,
+                    ),
+                    rtol=1e-5,
+                    err_msg=f"{dtype.__name__} {metric}",
+                )
+
+        # Masked arrays, as rasterio returns them, keep their mask
+        emb_a = np.ma.array([[100, 100, 100]], dtype=np.int8, mask=[[0, 0, 1]])
+        emb_b = np.array([[100, 90, 80]], dtype=np.int8)
+        np.testing.assert_allclose(
+            compare_embeddings(emb_a, emb_b, metric="dot"), [19000.0]
+        )
+
     def test_compare_embeddings_self(self):
         """Test that comparing embeddings with themselves gives perfect similarity."""
         from geoai.embeddings import compare_embeddings

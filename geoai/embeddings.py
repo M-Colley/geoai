@@ -1024,6 +1024,13 @@ def compare_embeddings(
             f"Shape mismatch: {embeddings_a.shape} vs {embeddings_b.shape}"
         )
 
+    # Integer inputs, such as raw int8 embeddings, would overflow
+    embeddings_a = np.asanyarray(embeddings_a)
+    embeddings_b = np.asanyarray(embeddings_b)
+    dtype = np.result_type(embeddings_a.dtype, embeddings_b.dtype, np.float32)
+    embeddings_a = embeddings_a.astype(dtype, copy=False)
+    embeddings_b = embeddings_b.astype(dtype, copy=False)
+
     metric = metric.lower()
     if metric == "cosine":
         # Cosine similarity per row

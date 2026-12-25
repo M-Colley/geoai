@@ -920,7 +920,7 @@ def visualize_multiclass_detections(
             image = image.astype(np.uint8)
 
     # Color map for classes
-    cmap = plt.cm.get_cmap("tab20", 20)
+    cmap = plt.get_cmap("tab20", 20)
 
     fig, ax = plt.subplots(1, 1, figsize=figsize)
     ax.imshow(image)
@@ -1159,14 +1159,11 @@ def visualize_coco_annotations(
     else:
         sample_images = all_images[:num_samples]
     categories = {cat["id"]: cat["name"] for cat in coco_data["categories"]}
-    cmap = plt.cm.get_cmap("tab10", 10)
+    cmap = plt.get_cmap("tab10", 10)
 
     rows = math.ceil(num_samples / cols)
-    fig, axes = plt.subplots(rows, cols, figsize=figsize)
-    if num_samples == 1:
-        axes = [axes]
-    else:
-        axes = axes.flatten()
+    fig, axes = plt.subplots(rows, cols, figsize=figsize, squeeze=False)
+    axes = axes.flatten()
 
     for ax_idx, img_info in enumerate(sample_images):
         img_path = os.path.join(images_dir, img_info["file_name"])
@@ -1408,14 +1405,11 @@ def batch_multiclass_detection(
         results.append(result)
 
     if visualize:
-        cmap = plt.cm.get_cmap("tab10", 10)
+        cmap = plt.get_cmap("tab10", 10)
         n = len(image_paths)
         rows = math.ceil(n / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=figsize)
-        if n == 1:
-            axes = [axes]
-        else:
-            axes = axes.flatten()
+        fig, axes = plt.subplots(rows, cols, figsize=figsize, squeeze=False)
+        axes = axes.flatten()
 
         for idx, (img_path, (_, _, dets)) in enumerate(zip(image_paths, results)):
             img = PILImage.open(img_path)

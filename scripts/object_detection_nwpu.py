@@ -69,7 +69,7 @@ with open(splits["annotations_path"], "r") as f:
 
 sample_images = coco_data["images"][:4]
 categories = {cat["id"]: cat["name"] for cat in coco_data["categories"]}
-cmap = plt.cm.get_cmap("tab10", 10)
+cmap = plt.get_cmap("tab10", 10)
 
 fig, axes = plt.subplots(2, 2, figsize=(14, 14))
 axes = axes.flatten()
